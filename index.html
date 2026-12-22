@@ -51,7 +51,7 @@ const DEF=[
 ["계약 조건",[["cancel","취소 시점별 위약금","text"],["change","날짜·시간 변경 조건","text"],["hallFault","홀 사정 변경 시 전액 환불 조항","sel",["있음","없음","확인 필요"]],["benefit","당일 계약 혜택(유효기한)","text"],["written","혜택 특약 기재 가능","sel",["가능","불가","확인 필요"]],["nda","견적 비공개 각서 요구","sel",["없음","있음"]]]],
 ["평가",[["score","종합 점수(1~5)","sel",["5","4","3","2","1"]],["pros","장점","area"],["cons","단점/걱정","area"],["memo","메모","area"]]]
 ];
-const mkS=()=>DEF.map(([g,fs],i)=>({id:i===2?"extra":"s"+i,g,fs:fs.map(([k,l,t,o])=>({k,l,t,o:o?[...o\]:undefined}))}));
+const mkS=()=>DEF.map(([g,fs],i)=>({id:i===2?"extra":"s"+i,g,fs:fs.map(([k,l,t,o])=>({k,l,t,o:o?[...o]:undefined}))}));
 const TYPES={text:"텍스트",num:"숫자",sel:"선택(드롭다운)",area:"긴 메모",date:"날짜"};
 const KEY="weddingHallCompare_v1";
 let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
