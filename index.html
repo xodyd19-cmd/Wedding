@@ -63,7 +63,7 @@ const $=s=>document.querySelector(s),V=$("#view");
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const n=v=>{const x=Number(String(v??"").replace(/[^0-9.-]/g,""));return isFinite(x)&&x>0?x:0};
 const won=v=>v?Math.round(v).toLocaleString("ko-KR")+"원":"-";
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>String.fromCharCode(38,35)+c.charCodeAt(0)+";");
 const extraSec=()=>S().find(x=>x.id==="extra");
 function calc(h){const meal=n(h.meal)*(h.vat==="별도(10%)"?1.1:1),food=meal*n(h.guar),ex=extraSec(),extra=ex?ex.fs.filter(f=>f.t==="num").reduce((a,f)=>a+n(h[f.k]),0):0,total=n(h.rent)+food+extra;return{meal,food,extra,total}}
 function field({k,l,t,o},h,si,fi){const v=esc(h[k]);let i;
