@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>웨딩홀 투어 비교 노트</title>
+<style>
+:root{color-scheme:light;--bg:#f7f5f4;--card:#fff;--ink:#302b2c;--muted:#817779;--line:#e9e1e1;--rose:#a85e70;--rose2:#f5e8eb;--good:#16834b;--bad:#c04444;--shadow:0 5px 22px #39252a0b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#171516;--card:#242021;--ink:#f3eded;--muted:#b3a6a8;--line:#40383a;--rose:#d88b9d;--rose2:#39272d;--shadow:0 5px 22px #0005}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;box-shadow:var(--shadow)}
+.top{max-width:1200px;margin:auto;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+button,.filebtn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 11px;border-radius:10px;cursor:pointer}
+button.primary{background:var(--rose);color:white;border-color:var(--rose)}button.active{background:var(--rose2);border-color:var(--rose);color:var(--rose)}button.danger{color:var(--bad)}
+main{max-width:1200px;margin:20px auto;padding:0 14px 36px}.hidden{display:none!important}
+.halls{display:flex;gap:7px;overflow:auto;padding:2px 0 13px}.halls button{white-space:nowrap}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.metric{background:var(--rose2);border:1px solid var(--line);border-radius:13px;padding:12px}.metric small{display:block;color:var(--muted)}.metric strong{font-size:clamp(15px,2.5vw,21px);font-variant-numeric:tabular-nums}
+.section{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0;box-shadow:var(--shadow)}
+.section h2{font-size:16px;margin:0 0 12px}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.field{min-width:0;position:relative}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;padding-right:22px}
+.field input,.field select,.field textarea,.addform input,.addform select{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px;background:var(--bg);color:var(--ink);font:inherit}
+.field textarea{min-height:90px;resize:vertical}.field.wide{grid-column:1/-1}
+.x{position:absolute;right:0;top:-4px;padding:2px 6px;color:var(--bad);border:0;background:transparent;font-size:17px}
+.addform{display:flex;gap:7px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:12px;margin-top:14px}.addform input,.addform select{flex:1 1 130px}.addform button{flex:0 0 auto}
+.notice{color:var(--muted);font-size:12px;margin:18px 2px}.warn{color:var(--bad);font-size:12px;width:100%}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);max-height:75vh}
+table{border-collapse:separate;border-spacing:0;min-width:100%;white-space:nowrap}th,td{padding:9px 11px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:left;min-width:130px}th{background:var(--rose2);position:sticky;top:0;z-index:3}th:first-child,td:first-child{position:sticky;left:0;z-index:2;background:var(--card);min-width:175px;max-width:230px;white-space:normal}th:first-child{z-index:5;background:var(--rose2)}tr.group td{background:var(--rose2);font-weight:700;color:var(--rose)}tr.group td:first-child{background:var(--rose2)}td.best{color:var(--good);font-weight:700}td.worst{color:var(--bad);font-weight:700}
+@media(max-width:700px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:0 10px 30px}.section{padding:12px}th,td{min-width:120px;padding:8px}}
+@media(max-width:380px){.fields{grid-template-columns:1fr}.field.wide{grid-column:auto}}
+@media print{header,.no-print,.notice{display:none!important}body{background:white;color:#111}main{max-width:none;margin:0;padding:0}.section,.metric,.tablewrap{box-shadow:none;break-inside:avoid;background:white;color:#111}.tablewrap{max-height:none;overflow:visible}th,td,th:first-child,td:first-child{position:static;color:#111;background:white}table{white-space:normal;font-size:9px}th,td{min-width:0;padding:5px}}
+</style>
+</head>
+<body>
+<header><nav class="top">
+<button type="button" id="tabInput" class="active">입력 탭</button><button type="button" id="tabCompare">비교표 탭</button>
+<button type="button" class="primary" id="addHall">＋ 홀 추가</button><button type="button" id="editMode">✏️ 항목 편집</button>
+<button type="button" id="backup">백업(JSON)</button><button type="button" id="restore">불러오기(JSON)</button><input id="jsonFile" type="file" accept=".json,application/json" hidden>
+<button type="button" id="csv">엑셀(CSV)</button><button type="button" id="print">인쇄</button>
+</nav></header>
+<main>
+<section id="inputView">
+<div class="halls" id="hallTabs"></div>
+<div class="summary" id="summary"></div>
+<div id="sections"></div>
+<div class="no-print"><button type="button" class="danger" id="deleteHall">이 홀 삭제</button></div>
+</section>
+<section id="compareView" class="hidden"><h2>웨딩홀 비교표</h2><div class="tablewrap" id="comparison"></div></section>
+<p class="notice">입력 내용은 이 브라우저에 자동 저장됩니다. 다른 기기로 옮길 땐 백업 → 불러오기를 사용하세요.</p>
+</main>
+<script>
+(()=>{
+'use strict';
+const KEY='weddingTourCompare_v1';
+const base=[
+{name:'기본 정보',items:[['홀 이름','text'],['위치/지역','text'],['상담일','date'],['상담 담당자/연락처','text'],['예식 가능 일시','text'],['예식 형태','select',['단독홀','동시예식','분리예식','채플','호텔']],['홀 분위기','select',['밝은 홀','어두운 홀','중간']]]},
+{name:'비용',items:[['대관료','number'],['1인 식대','number'],['최소 보증인원','number'],['보증 방식','select',['합보증','각보증','확인 필요']],['부가세·봉사료','select',['포함','별도(10%)','별도(기타)','확인 필요']],['음료·주류','select',['식대 포함','무제한 별도','병당 계산','확인 필요']],['어린이 식대 기준','text'],['초과 하객 식대 기준','text'],['식권 정산 기준','select',['사용 수량','발급 수량','확인 필요']],['보증인원 변경 시점·감액 가능 여부','text'],['식대 인상 시 계약가 유지','select',['유지','인상 반영','확인 필요']],['계약금','number'],['카드 결제 수수료','select',['없음','있음','확인 필요']]]},
+{name:'추가금 항목',items:[['꽃장식 업그레이드/생화','number'],['폐백실/폐백','number'],['음향·조명·연출','number'],['외부 스냅·영상 반입비','number'],['헬퍼(예식 도우미)','number'],['기타(포토테이블·혼구·사회자 등)','number'],['꽃장식 기본 범위·생화 여부','text']]},
+{name:'운영·동선',items:[['예식 간격(분)','number'],['원판 촬영 중 다음 하객 입장','select',['없음','있음','확인 필요']],['로비·연회장 공유','select',['단독','공유','확인 필요']],['식사 형태/메뉴','text'],['무료 시식 인원','text'],['신부대기실 크기/전용 화장실','text'],['신부대기실→홀→연회장 동선','text'],['외부 업체 이용','select',['자유','반입비 있음','지정업체만','확인 필요']]]},
+{name:'교통·주차',items:[['지하철역 거리/셔틀','text'],['하객 무료 주차 시간','text'],['주차 가능 대수','number'],['혼주 차량 지원','text']]},
+{name:'계약 조건',items:[['취소 시점별 위약금','text'],['날짜·시간 변경 조건','text'],['홀 사정 변경 시 전액 환불 조항','select',['있음','없음','확인 필요']],['당일 계약 혜택·유효기한','text'],['혜택 특약 기재 가능','select',['가능','불가','확인 필요']],['견적 비공개 각서 요구','select',['없음','있음']]]},
+{name:'평가',items:[['종합 점수','select',['5','4','3','2','1']],['장점·단점/걱정·메모','memo']]}
+];
+const clone=x=>JSON.parse(JSON.stringify(x));
+let state=load(),current=state.halls[0].id,editing=false;
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.halls)&&Array.isArray(x.schema))return x}catch(e){}return {schema:clone(base),halls:[makeHall('웨딩홀 1')]};}
+function makeHall(name){return {id:'h'+Date.now()+Math.random().toString(16).slice(2),values:{'홀 이름':name}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert('저장 공간이 부족해 자동 저장에 실패했습니다. JSON 백업을 권장합니다.');}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const hall=()=>state.halls.find(h=>h.id===current)||state.halls[0];
+const money=n=>(Number(n)||0).toLocaleString('ko-KR')+'원';
+function val(h,n){return h.values[n]??''}
+function num(h,n){return Number(String(val(h,n)).replace(/,/g,''))||0}
+function totals(h){let vat=val(h,'부가세·봉사료')==='별도(10%)'?1.1:1;let food=num(h,'1인 식대')*num(h,'최소 보증인원')*vat;let extra=0;let sec=state.schema.find(s=>s.name==='추가금 항목');if(sec)sec.items.forEach(i=>{if(i.type==='number')extra+=num(h,i.name)});return {rent:num(h,'대관료'),food,per:num(h,'1인 식대')*vat,extra,total:num(h,'대관료')+food+extra};}
+function render(){renderTabs();renderSummary();renderFields();document.getElementById('editMode').textContent=editing?'✅ 편집 완료':'✏️ 항목 편집';}
+function renderTabs(){document.getElementById('hallTabs').innerHTML=state.halls.map(h=>`<button type="button" data-hall="${h.id}" class="${h.id===current?'active':''}">${esc(val(h,'홀 이름')||'이름 없는 홀')}</button>`).join('');}
+function renderSummary(){let t=totals(hall());document.getElementById('summary').innerHTML=[['대관료',t.rent],['식대 합계',t.food],['추가금 합계',t.extra],['예상 총액',t.total]].map(([a,b])=>`<div class="metric"><small>${a}</small><strong>${money(b)}</strong></div>`).join('');}
+function control(item,h){let v=val(h,item.name),type=item.type;let common=`data-name="${esc(item.name)}"`;if(type==='select')return `<select ${common}><option value="">선택</option>${item.options.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+if(type==='memo')return `<textarea ${common} placeholder="자유롭게 기록하세요">${esc(v)}</textarea>`;
+if(type==='number')return `<input ${common} inputmode="numeric" value="${esc(v)}" placeholder="숫자 입력">`;
+return `<input ${common} type="${type==='date'?'date':'text'}" value="${esc(v)}">`;}
+function renderFields(){let h=hall();document.getElementById('sections').innerHTML=state.schema.map((s,si)=>`<section class="section"><h2>${esc(s.name)}</h2><div class="fields">${s.items.map((it,ii)=>`<div class="field ${it.type==='memo'?'wide':''}"><label>${esc(it.name)}</label>${editing?`<button type="button" class="x" data-remove="${si}:${ii}" aria-label="항목 삭제">×</button>`:''}${control(it,h)}</div>`).join('')}</div>${editing?`<form class="addform" data-section="${si}"><input name="name" placeholder="항목 이름" aria-label="항목 이름"><select name="type"><option value="text">텍스트</option><option value="number">숫자</option><option value="select">드롭다운</option><option value="memo">긴 메모</option><option value="date">날짜</option></select><input name="options" class="options hidden" placeholder="선택지(쉼표 구분)"><button type="submit" class="primary">＋ 항목 추가</button><span class="warn"></span></form>`:''}</section>`).join('');}
+function updateValue(el){let h=hall(),n=el.dataset.name;if(!n)return;let v=el.value;if(el.tagName==='INPUT'&&el.inputMode==='numeric'){v=v.replace(/[^0-9]/g,'');el.value=v?Number(v).toLocaleString('ko-KR'):'';}h.values[n]=v;save();renderTabs();renderSummary();if(document.getElementById('compareView').classList.contains('hidden')===false)renderCompare();}
+function switchTab(which){document.getElementById('inputView').classList.toggle('hidden',which!=='input');document.getElementById('compareView').classList.toggle('hidden',which!=='compare');document.getElementById('tabInput').classList.toggle('active',which==='input');document.getElementById('tabCompare').classList.toggle('active',which==='compare');if(which==='compare')renderCompare();}
+function renderCompare(){let hs=state.halls,rows=[];let summaries=[['예상 총액',h=>totals(h).total],['대관료',h=>totals(h).rent],['식대 합계',h=>totals(h).food],['VAT 반영 1인 식대',h=>totals(h).per],['추가금 합계',h=>totals(h).extra]];
+let out=`<table><thead><tr><th>항목</th>${hs.map(h=>`<th>${esc(val(h,'홀 이름')||'이름 없는 홀')}</th>`).join('')}</tr></thead><tbody><tr class="group"><td colspan="${hs.length+1}">예상 비용 요약</td></tr>`;
+summaries.forEach(([name,fn])=>{out+=`<tr><td>${name}</td>${hs.map(h=>`<td>${money(fn(h))}</td>`).join('')}</tr>`});
+state.schema.forEach(s=>{out+=`<tr class="group"><td colspan="${hs.length+1}">${esc(s.name)}</td></tr>`;s.items.forEach(it=>{let nums=it.type==='number'?hs.map(h=>num(h,it.name)):[];let valid=nums.filter(n=>n>0),best=null,worst=null;if(hs.length>1&&valid.length>1){let highGood=it.name==='예식 간격(분)'||it.name==='주차 가능 대수'||it.name==='종합 점수';best=highGood?Math.max(...valid):Math.min(...valid);worst=highGood?Math.min(...valid):Math.max(...valid);}
+out+=`<tr><td>${esc(it.name)}</td>${hs.map(h=>{let v=val(h,it.name);if(it.name==='종합 점수'&&v)return `<td>${'★'.repeat(Math.max(0,Math.min(5,+v)))}${'☆'.repeat(5-Math.max(0,Math.min(5,+v)))}</td>`;let cls=it.type==='number'&&v?(num(h,it.name)===best?'best':num(h,it.name)===worst?'worst':''):'';return `<td class="${cls}">${v===''?'-':it.type==='number'?esc(v)+'원':esc(v)}</td>`}).join('')}</tr>`;});});
+out+='</tbody></table>';document.getElementById('comparison').innerHTML=out;}
+document.getElementById('hallTabs').addEventListener('click',e=>{let b=e.target.closest('[data-hall]');if(b){current=b.dataset.hall;render();}});
+document.getElementById('sections').addEventListener('input',e=>{if(e.target.dataset.name)updateValue(e.target);});
+document.getElementById('sections').addEventListener('change',e=>{if(e.target.dataset.name)updateValue(e.target);});
+document.getElementById('sections').addEventListener('change',e=>{if(e.target.name==='type'){let f=e.target.closest('form');f.querySelector('.options').classList.toggle('hidden',e.target.value!=='select');}});
+document.getElementById('sections').addEventListener('click',e=>{let b=e.target.closest('[data-remove]');if(!b)return;let [si,ii]=b.dataset.remove.split(':').map(Number),it=state.schema[si].items[ii];if(confirm(`'${it.name}' 항목을 모든 홀에서 삭제할까요? 입력값도 함께 삭제됩니다.`)){state.halls.forEach(h=>delete h.values[it.name]);state.schema[si].items.splice(ii,1);save();render();}});
+document.getElementById('sections').addEventListener('submit',e=>{let f=e.target.closest('.addform');if(!f)return;e.preventDefault();let name=f.elements.name.value.trim(),type=f.elements.type.value,opts=f.elements.options.value.split(',').map(x=>x.trim()).filter(Boolean),warn=f.querySelector('.warn');let s=state.schema[+f.dataset.section];if(!name){warn.textContent='항목 이름을 입력하세요.';return}if(s.items.some(i=>i.name===name)){warn.textContent='같은 섹션에 동일한 이름이 있습니다.';return}if(type==='select'&&!opts.length){warn.textContent='드롭다운 선택지를 입력하세요.';return}s.items.push({name,type,...(type==='select'?{options:opts}:{})});save();render();});
+document.getElementById('addHall').onclick=()=>{let h=makeHall('새 웨딩홀');state.halls.push(h);current=h.id;save();render();};
+document.getElementById('deleteHall').onclick=()=>{if(state.halls.length===1){alert('최소 한 개의 홀은 남겨두어야 합니다.');return}if(confirm('현재 홀을 삭제할까요?')){state.halls=state.halls.filter(h=>h.id!==current);current=state.halls[0].id;save();render();}};
+document.getElementById('editMode').onclick=()=>{editing=!editing;render();};
+document.getElementById('tabInput').onclick=()=>switchTab('input');document.getElementById('tabCompare').onclick=()=>switchTab('compare');
+document.getElementById('backup').onclick=()=>download('wedding-hall-backup.json',JSON.stringify(state,null,2),'application/json;charset=utf-8');
+function download(name,data,mime){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:mime}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+document.getElementById('restore').onclick=()=>document.getElementById('jsonFile').click();
+document.getElementById('jsonFile').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let x=JSON.parse(await file.text());if(!x||!Array.isArray(x.halls)||!x.halls.length||!Array.isArray(x.schema)||!x.halls.every(h=>h&&h.id&&h.values&&typeof h.values==='object')||!x.schema.every(s=>s&&typeof s.name==='string'&&Array.isArray(s.items)))throw Error();state=x;current=state.halls[0].id;editing=false;save();render();alert('백업 파일을 불러왔습니다.');}catch(err){alert('올바른 웨딩홀 백업(JSON) 파일이 아닙니다.');}e.target.value='';};
+document.getElementById('csv').onclick=()=>{let hs=state.halls,lines=[['구분','항목',...hs.map(h=>val(h,'홀 이름')||'이름 없는 홀')]];[['예상 비용 요약','예상 총액',h=>totals(h).total],['예상 비용 요약','대관료',h=>totals(h).rent],['예상 비용 요약','식대 합계',h=>totals(h).food],['예상 비용 요약','VAT 반영 1인 식대',h=>totals(h).per],['예상 비용 요약','추가금 합계',h=>totals(h).extra]].forEach(([s,n,fn])=>lines.push([s,n,...hs.map(h=>fn(h))]));state.schema.forEach(s=>s.items.forEach(it=>lines.push([s.name,it.name,...hs.map(h=>val(h,it.name))])));let csv='\ufeff'+lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('웨딩홀_비교표.csv',csv,'text/csv;charset=utf-8');};
+document.getElementById('print').onclick=()=>window.print();
+render();
+})();
+</script>
+</body>
+</html>
